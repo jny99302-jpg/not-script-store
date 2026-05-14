@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --background: #070713;
+  --foreground: #f5f6ff;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* لمسة “Not script” */
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(255, 79, 216, 0.35);
+}
+
+.ns-surface {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(14px);
+}
+
+.ns-ring {
+  box-shadow:
+    0 0 0 1px rgba(255, 79, 216, 0.18),
+    0 0 60px rgba(124, 77, 255, 0.12);
+}
+
+.ns-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: radial-gradient(circle at 50% 25%, black 40%, transparent 72%);
+}
+
+/* نخفي مؤشر النظام لأن عندنا مؤشر مخصص */
+body.has-cursor-fx {
+  cursor: none;
+}

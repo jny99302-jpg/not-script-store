@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "== Not script store =="
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js غير موجود. ثبّت Node 18+ ثم أعد المحاولة."
+  exit 1
+fi
+
+if [ ! -d "node_modules" ]; then
+  echo "تثبيت البكجات..."
+  npm i
+fi
+
+echo "تشغيل السيرفر على http://localhost:3000"
+npm run dev -- -p 3000
+
