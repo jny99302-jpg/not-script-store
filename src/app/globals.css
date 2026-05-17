@@ -1,15 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070713;
-  --foreground: #f5f6ff;
-  --card: rgba(255, 255, 255, 0.06);
-  --card-border: rgba(255, 255, 255, 0.12);
+  --background: #050505;
+  --foreground: #F8F9FA;
+  --primary: #FF007F;
+  --secondary: #00E5FF;
+  --accent: #7C4DFF;
+  --card: rgba(15, 15, 20, 0.6);
+  --card-border: rgba(255, 255, 255, 0.08);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
+  
+  --animate-pulse-glow: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+    50% { opacity: 0.8; transform: scale(1.05); filter: blur(2px); }
+  }
 }
 
 body {
@@ -17,39 +32,92 @@ body {
   color: var(--foreground);
   min-height: 100vh;
   overflow-x: hidden;
+  font-family: var(--font-cairo), system-ui, sans-serif;
 }
 
-/* لمسة “Not script” */
-html {
-  background: var(--background);
-  scroll-behavior: smooth;
+/* Glassmorphism & Effects */
+.glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-::selection {
-  background: rgba(255, 79, 216, 0.35);
+.glass-dark {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.ns-surface {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  backdrop-filter: blur(14px);
+.neon-border-pink {
+  border: 1px solid var(--primary);
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.2);
 }
 
-.ns-ring {
-  box-shadow:
-    0 0 0 1px rgba(255, 79, 216, 0.18),
-    0 0 60px rgba(124, 77, 255, 0.12);
+.neon-border-blue {
+  border: 1px solid var(--secondary);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
 }
 
+.neon-text-pink {
+  color: var(--primary);
+  text-shadow: 0 0 8px rgba(255, 0, 127, 0.5);
+}
+
+.neon-text-blue {
+  color: var(--secondary);
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+}
+
+.glow-pink {
+  filter: drop-shadow(0 0 5px rgba(255, 0, 127, 0.4));
+}
+
+.glow-blue {
+  filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.4));
+}
+
+/* Custom Grid Background */
 .ns-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 54px 54px;
-  mask-image: radial-gradient(circle at 50% 25%, black 40%, transparent 72%);
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at center, black 30%, transparent 80%);
 }
 
-/* نخفي مؤشر النظام لأن عندنا مؤشر مخصص */
-body.has-cursor-fx {
-  cursor: none;
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Custom Selection */
+::selection {
+  background: var(--primary);
+  color: white;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
 }

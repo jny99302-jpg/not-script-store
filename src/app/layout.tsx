@@ -6,7 +6,6 @@ import { BackgroundFX } from "@/components/BackgroundFX";
 import { CursorFX } from "@/components/CursorFX";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { siteConfig } from "@/config/site";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -15,8 +14,8 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: `${siteConfig.brand.name} | متجر منتجات`,
-  description: siteConfig.brand.tagline,
+  title: "Not | Script - Premium FiveM Resources",
+  description: "Built For Serious Servers. Exclusive Development, Scripts, and UI/UX for FiveM.",
 };
 
 export default function RootLayout({
@@ -35,7 +34,7 @@ export default function RootLayout({
           <BackgroundFX />
           <CursorFX />
           <Navbar />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">{children}</main>
+          <main className="pt-32 pb-20">{children}</main>
           <Footer />
         </AppProviders>
       </body>

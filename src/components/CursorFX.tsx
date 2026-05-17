@@ -1,70 +1,76 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-
-type Pt = { x: number; y: number };
-
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
+import { useEffect, useState } from "react";
+import { motion, useSpring, useMotionValue } from "framer-motion";
 
 export function CursorFX() {
-  const [pos, setPos] = useState<Pt>({ x: -100, y: -100 });
-  const [smooth, setSmooth] = useState<Pt>({ x: -100, y: -100 });
-  const [down, setDown] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const cursorX = useMotionValue(-100);
+  const cursorY = useMotionValue(-100);
 
-  const reducedMotion = useMemo(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-  }, []);
+  const springConfig = { damping: 25, stiffness: 200 };
+  const cursorXSpring = useSpring(cursorX, springConfig);
+  const cursorYSpring = useSpring(cursorY, springConfig);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY });
-    const onDown = () => setDown(true);
-    const onUp = () => setDown(false);
+    const moveCursor = (e: MouseEvent) => {
+      cursorX.set(e.clientX);
+      cursorY.set(e.clientY);
+    };
 
-    window.addEventListener("mousemove", onMove, { passive: true });
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("mouseup", onUp);
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === "BUTTON" ||
+        target.tagName === "A" ||
+        target.closest("button") ||
+        target.closest("a")
+      ) {
+        setIsHovered(true);
+      } else {
+        setIsHovered(false);
+      }
+    };
+
+    window.addEventListener("mousemove", moveCursor);
+    window.addEventListener("mouseover", handleMouseOver);
+    
+    // Add class to body to hide system cursor
+    document.body.classList.add("has-cursor-fx");
+
     return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("mousemove", moveCursor);
+      window.removeEventListener("mouseover", handleMouseOver);
+      document.body.classList.remove("has-cursor-fx");
     };
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) {
-      Promise.resolve().then(() => setSmooth(pos));
-      return;
-    }
-
-    let raf = 0;
-    const tick = () => {
-      setSmooth((p) => ({ x: lerp(p.x, pos.x, 0.22), y: lerp(p.y, pos.y, 0.22) }));
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [pos, reducedMotion]);
+  }, [cursorX, cursorY]);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
-      <div
-        className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
-        style={{ left: pos.x, top: pos.y }}
-      />
-      <div
-        className="absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25 bg-white/5 backdrop-blur-md transition-transform duration-150"
+    <>
+      <motion.div
+        className="fixed top-0 left-0 w-8 h-8 rounded-full border border-primary/50 pointer-events-none z-[9999] flex items-center justify-center"
         style={{
-          left: smooth.x,
-          top: smooth.y,
-          transform: `translate(-50%, -50%) scale(${down ? 0.85 : 1})`,
-          boxShadow:
-            "0 0 0 1px rgba(255,79,216,.25), 0 0 50px rgba(124,77,255,.20), 0 0 80px rgba(58,169,255,.12)",
+          x: cursorXSpring,
+          y: cursorYSpring,
+          translateX: "-50%",
+          translateY: "-50%",
+        }}
+        animate={{
+          scale: isHovered ? 2 : 1,
+          backgroundColor: isHovered ? "rgba(255, 0, 127, 0.1)" : "transparent",
+        }}
+      >
+        <div className="w-1 h-1 bg-primary rounded-full" />
+      </motion.div>
+      <motion.div
+        className="fixed top-0 left-0 w-2 h-2 bg-secondary rounded-full pointer-events-none z-[9999]"
+        style={{
+          x: cursorX,
+          y: cursorY,
+          translateX: "-50%",
+          translateY: "-50%",
         }}
       />
-    </div>
+    </>
   );
 }
-
