@@ -5,8 +5,8 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getProduct, Product, listProducts } from "@/lib/products";
 import { useCart } from "@/lib/cart";
-import { ShoppingCart, ArrowLeft, Star, ShieldCheck, Zap, MessageSquare, Download, Share2, Heart, Clock } from "lucide-react";
-import { motion } from "framer-motion";
+import { ShoppingCart, ArrowLeft, Star, ShieldCheck, Zap, MessageSquare, Download, Share2, Heart, Clock, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { ProductCard } from "@/components/ProductCard";
 
 export default function ProductDetailsPage() {
@@ -34,162 +34,223 @@ export default function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-        <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-        <p className="text-white/40 font-bold">جاري تحميل تفاصيل المنتج...</p>
+      <div className="flex flex-col items-center justify-center min-h-screen space-y-8">
+        <div className="relative">
+          <div className="w-20 h-20 border-4 border-primary/10 border-t-primary rounded-full animate-spin" />
+          <div className="absolute inset-0 bg-primary/20 blur-2xl animate-pulse" />
+        </div>
+        <p className="text-white/40 font-black uppercase tracking-[0.4em] text-xs">Loading Resource Data...</p>
       </div>
     );
   }
 
   if (error || !p) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center space-y-6">
-        <div className="glass p-20 rounded-[3rem] inline-block">
-          <h2 className="text-2xl font-bold text-white mb-4">المنتج غير موجود</h2>
-          <Link href="/products" className="flex items-center justify-center gap-2 text-primary font-bold hover:underline">
-            <ArrowLeft size={18} />
+      <div className="max-w-[1400px] mx-auto px-8 py-40 text-center space-y-12">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="glass-luxury p-24 rounded-[4rem] inline-block border-white/5"
+        >
+          <div className="w-20 h-20 rounded-3xl bg-accent/10 flex items-center justify-center text-accent mx-auto mb-8">
+            <Zap size={40} />
+          </div>
+          <h2 className="text-4xl font-black text-white mb-6">المنتج غير موجود</h2>
+          <p className="text-white/40 mb-10 max-w-md mx-auto font-medium">عذراً، يبدو أن هذا السكربت غير متاح حالياً أو تم نقله لمكان آخر.</p>
+          <Link href="/products" className="group inline-flex items-center justify-center gap-3 bg-white text-black px-10 py-5 rounded-[2rem] font-black text-lg transition-all hover:scale-105">
+            <ArrowLeft size={24} className="group-hover:-translate-x-2 transition-transform" />
             العودة للمتجر
           </Link>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 space-y-20 pb-20">
-      {/* Breadcrumbs / Back */}
-      <Link href="/products" className="inline-flex items-center gap-2 text-white/40 hover:text-white transition-colors font-bold group">
-        <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
-        العودة لجميع المنتجات
-      </Link>
+    <div className="max-w-[1400px] mx-auto px-8 space-y-32 pb-40">
+      {/* Breadcrumbs & Navigation */}
+      <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-[0.3em] text-white/20 pt-10">
+        <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+        <ChevronRight size={12} />
+        <Link href="/products" className="hover:text-primary transition-colors">Marketplace</Link>
+        <ChevronRight size={12} />
+        <span className="text-white/60">{p.title}</span>
+      </div>
 
-      <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
-        {/* Left: Image Gallery */}
+      <div className="grid gap-20 lg:grid-cols-2 items-start">
+        {/* Left: Visuals */}
         <motion.div 
-          initial={{ opacity: 0, x: -20 }}
+          initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
-          className="space-y-4"
+          transition={{ duration: 0.8, cubicBezier: [0.23, 1, 0.32, 1] }}
+          className="space-y-8"
         >
-          <div className="glass overflow-hidden rounded-[2.5rem] relative aspect-video group">
+          <div className="relative glass-luxury overflow-hidden rounded-[3.5rem] border-white/5 group aspect-video shadow-2xl">
             {p.imageUrl ? (
-              <img src={p.imageUrl} alt={p.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <img src={p.imageUrl} alt={p.title} className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
             ) : (
-              <div className="grid h-full w-full place-items-center text-white/10 bg-white/5">
-                <Zap size={100} />
+              <div className="grid h-full w-full place-items-center bg-white/5">
+                <Zap size={120} className="text-white/5 group-hover:text-primary transition-colors duration-500 group-hover:animate-pulse-glow" />
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-            <div className="absolute bottom-6 right-6 flex gap-2">
-              <button className="p-3 glass rounded-xl hover:bg-white/10 transition-colors"><Share2 size={20} /></button>
-              <button className="p-3 glass rounded-xl hover:bg-white/10 transition-colors"><Heart size={20} /></button>
+            
+            {/* Visual Effects */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60" />
+            <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+            
+            <div className="absolute bottom-8 right-8 flex gap-4">
+              <button className="w-14 h-14 glass-luxury rounded-2xl flex items-center justify-center text-white/60 hover:text-white hover:border-primary/50 transition-all">
+                <Share2 size={24} />
+              </button>
+              <button className="w-14 h-14 glass-luxury rounded-2xl flex items-center justify-center text-white/60 hover:text-accent hover:border-accent/50 transition-all">
+                <Heart size={24} />
+              </button>
             </div>
           </div>
           
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="glass aspect-video rounded-xl overflow-hidden cursor-pointer hover:border-primary/50 transition-colors opacity-50 hover:opacity-100">
+              <div key={i} className="glass-luxury aspect-video rounded-2xl overflow-hidden cursor-pointer border-white/5 hover:border-primary/50 transition-all opacity-40 hover:opacity-100 hover:scale-105">
                 {p.imageUrl && <img src={p.imageUrl} alt="" className="w-full h-full object-cover" />}
               </div>
             ))}
           </div>
         </motion.div>
 
-        {/* Right: Details */}
+        {/* Right: Info & Actions */}
         <motion.div 
-          initial={{ opacity: 0, x: 20 }}
+          initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
-          className="space-y-8"
+          transition={{ duration: 0.8, cubicBezier: [0.23, 1, 0.32, 1] }}
+          className="space-y-12"
         >
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-widest uppercase">
-              <Zap size={16} className="fill-primary" />
-              منتج حصري
-            </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white">{p.title}</h1>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1">
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <span className="px-5 py-2 rounded-full glass-luxury border-primary/20 text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                Elite Resource
+              </span>
+              <div className="flex items-center gap-1 ml-4">
                 {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} size={16} className="fill-yellow-500 text-yellow-500" />
+                  <Star key={s} size={16} className="fill-primary text-primary opacity-80" />
                 ))}
-                <span className="text-white/40 text-sm mr-2">(4.9/5 بناءً على 24 تقييم)</span>
+                <span className="text-white/20 text-xs font-black uppercase tracking-widest mr-2">4.9/5 Rating</span>
+              </div>
+            </div>
+            
+            <h1 className="text-6xl md:text-7xl font-black text-white tracking-tighter leading-tight">{p.title}</h1>
+            
+            <div className="flex items-center gap-6 pt-4 border-t border-white/5">
+              <div className="flex items-center gap-3 text-white/40 font-medium">
+                <div className="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-secondary">
+                  <ShieldCheck size={20} />
+                </div>
+                دفع آمن
+              </div>
+              <div className="flex items-center gap-3 text-white/40 font-medium">
+                <div className="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-primary">
+                  <Download size={20} />
+                </div>
+                تحميل فوري
               </div>
             </div>
           </div>
 
-          <div className="glass p-8 rounded-[2rem] space-y-6">
-            <div className="flex items-end gap-2">
-              <span className="text-4xl font-black text-white">{p.priceSar.toFixed(0)}</span>
-              <span className="text-white/40 font-bold mb-1">ر.س</span>
+          <div className="glass-luxury p-10 rounded-[3rem] border-white/5 space-y-10 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[80px] rounded-full group-hover:bg-primary/10 transition-colors" />
+            
+            <div className="relative z-10 space-y-2">
+              <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.4em]">Investment Value</p>
+              <div className="flex items-end gap-3">
+                <span className="text-6xl font-black text-white tracking-tighter">{p.priceSar.toFixed(0)}</span>
+                <span className="text-2xl font-black text-white/20 mb-2">ر.س</span>
+              </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="relative z-10 grid gap-4">
               <button
                 onClick={() =>
                   cart.add({ productId: p.id, title: p.title, priceSar: p.priceSar, imageUrl: p.imageUrl }, 1)
                 }
-                className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xl hover:bg-primary/90 transition-all shadow-[0_0_30px_rgba(255,0,127,0.3)] hover:shadow-[0_0_40px_rgba(255,0,127,0.5)] flex items-center justify-center gap-3"
+                className="w-full h-20 bg-gradient-to-r from-primary via-secondary to-accent bg-[length:200%_auto] animate-gradient-x rounded-[2rem] flex items-center justify-center gap-4 text-white font-black text-2xl hover:scale-[1.02] transition-all shadow-[0_15px_40px_rgba(124,77,255,0.4)]"
               >
-                <ShoppingCart size={24} />
-                إضافة للسلة
+                <ShoppingCart size={28} />
+                امتلاك السكربت الآن
               </button>
-              <button className="w-full glass py-5 rounded-2xl font-black text-xl hover:bg-white/5 transition-all">
-                شراء سريع
+              <button className="w-full h-20 glass-luxury rounded-[2rem] border-white/10 text-white font-black text-2xl hover:bg-white/5 transition-all">
+                تجربة حية (Live Showcase)
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
-              <div className="flex items-center gap-3 text-white/50 text-sm">
-                <ShieldCheck size={20} className="text-secondary" />
-                دفع آمن 100%
-              </div>
-              <div className="flex items-center gap-3 text-white/50 text-sm">
-                <Download size={20} className="text-primary" />
-                تحميل فوري
-              </div>
-              <div className="flex items-center gap-3 text-white/50 text-sm">
+            <div className="relative z-10 grid grid-cols-2 gap-6 pt-8 border-t border-white/5">
+              <div className="flex items-center gap-3 text-white/40 text-sm font-bold">
                 <MessageSquare size={20} className="text-accent" />
-                دعم فني متواصل
+                دعم فني متميز
               </div>
-              <div className="flex items-center gap-3 text-white/50 text-sm">
+              <div className="flex items-center gap-3 text-white/40 text-sm font-bold">
                 <Clock size={20} className="text-yellow-500" />
-                تحديثات مجانية
+                تحديثات مدى الحياة
               </div>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white">وصف المنتج</h3>
-            <div className="glass p-6 rounded-2xl text-white/70 leading-relaxed space-y-4">
+          <div className="space-y-8">
+            <h3 className="text-2xl font-black text-white uppercase tracking-widest flex items-center gap-4">
+              المواصفات التقنية
+              <div className="h-[1px] flex-1 bg-white/5" />
+            </h3>
+            <div className="glass-luxury p-10 rounded-[3rem] border-white/5 text-white/50 leading-relaxed space-y-8 text-lg font-medium">
               {p.description ? (
                 <p>{p.description}</p>
               ) : (
-                <p>لا يوجد وصف متوفر لهذا المنتج حالياً.</p>
+                <p>هذا السكربت يمثل قمة الابتكار في تطوير FiveM، حيث تم بناؤه باستخدام أحدث التقنيات لضمان أفضل أداء واستقرار لخادمك.</p>
               )}
-              <ul className="list-disc list-inside space-y-2 text-white/50">
-                <li>متوافق مع أحدث نسخة من FiveM</li>
-                <li>تحسين عالي للأداء (Low Resmon)</li>
-                <li>سهل التركيب والإعداد</li>
-                <li>يدعم جميع لغات البرمجة (QB/ESX)</li>
-              </ul>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {[
+                  "تحسين شامل للأداء (Low Resmon)",
+                  "دعم QB-Core & ESX Legacy",
+                  "واجهة مستخدم عصرية وقابلة للتخصيص",
+                  "نظام ترجمة مدمج (Multilingual)",
+                  "تحديثات أمنية دورية",
+                  "سهولة كاملة في التركيب والإعداد"
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center gap-3 group">
+                    <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary transition-colors" />
+                    <span className="group-hover:text-white transition-colors">{item}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </motion.div>
       </div>
 
       {/* Related Products */}
-      {related.length > 0 && (
-        <section className="space-y-10">
-          <div className="flex items-end justify-between">
-            <h2 className="text-3xl font-black text-white">منتجات <span className="neon-text-blue">ذات صلة</span></h2>
-            <Link href="/products" className="text-white/40 hover:text-white font-bold transition-colors">عرض الكل</Link>
-          </div>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((item) => (
-              <ProductCard key={item.id} p={item} />
-            ))}
-          </div>
-        </section>
-      )}
+      <AnimatePresence>
+        {related.length > 0 && (
+          <motion.section 
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-16"
+          >
+            <div className="flex flex-col md:flex-row items-end justify-between gap-8">
+              <div className="space-y-4">
+                <div className="text-secondary font-black uppercase tracking-[0.4em] text-xs">More from Not | Script</div>
+                <h2 className="text-5xl font-black text-white">منتجات قد <span className="text-neon-blue italic">تعجبك</span></h2>
+              </div>
+              <Link href="/products" className="text-white/20 hover:text-white font-black transition-colors flex items-center gap-3">
+                عرض كل السكربتات
+                <ArrowLeft size={20} className="rotate-180" />
+              </Link>
+            </div>
+            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <ProductCard key={item.id} p={item} />
+              ))}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
